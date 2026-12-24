@@ -1,26 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-
-if ! command -v pnpm >/dev/null 2>&1; then
-  npm install --global pnpm
+cd "$(dirname "$0")"
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+if [[ ! -d "$ANDROID_HOME/platforms/android-36" ]]; then
+  echo 'Instala Android SDK Platform 36 y configura ANDROID_HOME.' >&2
+  exit 1
 fi
-
-pnpm install
-
-if [ ! -d android ]; then
-  pnpm run cap:add:android
-fi
-
-pnpm run cap:sync
-chmod +x android/gradlew
-
-(
-  cd android
-  ./gradlew assembleDebug
-)
-
-echo
-echo "APK generado en: android/app/build/outputs/apk/debug/app-debug.apk"
+npm ci
+npm run cap:build:debug
+echo 'APK generado en android/app/build/outputs/apk/debug/app-debug.apk'

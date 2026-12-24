@@ -368,12 +368,12 @@ function Home() {
 
       <button type="button" onClick={() => setDialogPhrase(null)} className="fixed bottom-6 right-5 z-20 inline-flex min-h-16 items-center gap-3 rounded-2xl bg-accent px-5 text-lg font-bold text-accent-foreground shadow-[0_8px_22px_hsl(35_82%_40%_/_0.28)] transition-transform hover:-translate-y-1 sm:bottom-8 sm:right-8" data-testid="button-add-phrase"><Plus size={26} strokeWidth={2.5} /> <span>Crear frase</span></button>
 
-      {feedback && <div className={`status-toast fixed bottom-28 left-1/2 z-40 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-bold shadow-lg ${feedback.error ? 'bg-destructive text-destructive-foreground' : 'bg-foreground text-background'}`} role="status" data-testid="status-feedback">{feedback.message}</div>}
+      {feedback && dialogPhrase === undefined && !showSettings && !actionPhrase && <div className={`status-toast fixed bottom-28 left-1/2 z-40 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-bold shadow-lg ${feedback.error ? 'bg-destructive text-destructive-foreground' : 'bg-foreground text-background'}`} role="status" data-testid="status-feedback">{feedback.message}</div>}
 
       {dialogPhrase !== undefined && <PhraseDialog phrase={dialogPhrase} onClose={() => setDialogPhrase(undefined)} onSave={savePhrase} />}
       {actionPhrase && <PhraseActionsDialog phrase={actionPhrase} onClose={() => setActionPhrase(null)} onEdit={() => { setDialogPhrase(actionPhrase); setActionPhrase(null); }} onDelete={() => { deletePhrase(actionPhrase); setActionPhrase(null); }} />}
       {confirmClear && <ConfirmDialog onClose={() => setConfirmClear(false)} onConfirm={clearAll} />}
-      {showSettings && (
+      {showSettings && !confirmClear && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSettings(false); }}>
           <section className="modal-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
             <div className="flex items-start justify-between gap-4">

@@ -1,81 +1,59 @@
-# Comunicador AAC
+# PaHablar · Comunicador AAC
 
-Aplicación de comunicación asistida para Android. Permite crear frases grandes desde cero, tocarlas para mostrarlas y leerlas en voz alta, y conservarlas en el dispositivo sin conexión.
+[English](docs/README.en.md) · [Cómo contribuir](CONTRIBUTING.md) · [Compilaciones Android](https://github.com/DburgosA/pahablar/actions/workflows/build-apk.yml) · [Licencia MIT](LICENSE)
 
-## Qué incluye
+PaHablar es una aplicación de comunicación aumentativa y alternativa (CAA) para Android. Permite preparar frases en español, mostrarlas en pantalla y pedir al dispositivo que las lea en voz alta. Cada persona decide qué frases guardar. No se necesita una cuenta.
 
-- Inicio completamente vacío: no hay frases de ejemplo predefinidas.
-- Frases grandes y de alto contraste, pensadas para tocarse con precisión.
-- Crear y editar frases con color opcional.
-- Toque para mostrar la frase y reproducirla en español.
-- Mantener presionada una frase para abrir editar o borrar.
-- Guardado local con `localStorage` en navegador y soporte para Capacitor Preferences en Android.
-- Voz nativa de Capacitor cuando está disponible y respaldo con `speechSynthesis` para la vista web.
-- Modo de organizar para reordenar frases.
-- Borrado total con confirmación.
-- Funcionamiento sin servidores ni conexión después de instalarla.
+<img src="docs/frases.png" alt="Tablero con tres frases de ejemplo y un campo para hablar sin guardar" width="270"> <img src="docs/crear.png" alt="Formulario para guardar la frase Gracias y elegir un color" width="270">
 
-## Generar el APK de Android
+*Vista web en formato móvil. Las frases son ejemplos ficticios. El tablero comienza vacío.*
 
-Requisitos: Node.js, pnpm, Android Studio o un Android SDK con Java/Gradle configurados.
+## Primera conversación
 
-Desde esta carpeta:
+1. Para decir algo una sola vez, escribe en **Escribir una frase** y pulsa **Reproducir**. El texto no se agrega al tablero.
+2. Para guardar una frase frecuente, pulsa **Crear frase**, escribe hasta 120 caracteres, elige un color si quieres y pulsa **Guardar frase**.
+3. Toca una tarjeta para mostrar el texto en grande y escucharlo. Pulsa **Repetir** para volver a decirlo.
+4. Mantén presionada la tarjeta para editar o borrar. También puedes abrir **Organizar frases** para acceder a esas opciones y cambiar el orden con las flechas.
 
-```bash
-pnpm install
-pnpm run cap:add:android
-pnpm run cap:sync
-```
+## Datos y voz sin conexión
 
-Para abrir el proyecto nativo en Android Studio:
+El tablero se guarda localmente con Capacitor Preferences en Android o con localStorage en la web. Borrar los datos de la aplicación puede eliminar las frases. No hay sincronización con un servidor de PaHablar.
 
-```bash
-pnpm run cap:open:android
-```
+El APK incluye la interfaz y el manifiesto generado por Capacitor declara permiso de Internet. La lectura usa el motor de voz del dispositivo en español (es-ES) o, si está disponible, la síntesis del navegador. Algunas voces necesitan red. Para usar la voz sin conexión, descarga una voz en español y prueba una frase en modo avión antes de depender de ella.
 
-En Android Studio, espera a que termine la sincronización de Gradle y usa **Build > Build Bundle(s) / APK(s) > Build APK(s)**. El APK de depuración queda normalmente en:
+## Probar la versión web
 
-```text
-android/app/build/outputs/apk/debug/app-debug.apk
-```
+Instala Node.js 24 con npm. Ejecuta en la raíz del repositorio:
 
-También se puede compilar desde consola:
-
-```bash
-pnpm run cap:build:debug
-```
-
-## Compilar desde Google Colab
-
-Puedes clonar este repositorio en una celda de Colab y ejecutar el script preparado:
-
-```bash
+```sh
 git clone https://github.com/DburgosA/pahablar.git
 cd pahablar
-bash build-apk-colab.sh
+npm ci
+npm run dev
 ```
 
-El APK se generará en:
+Abre [localhost:5173](http://localhost:5173). La vista web sirve para desarrollo. Las pruebas de voz nativa requieren Android.
 
-```text
-android/app/build/outputs/apk/debug/app-debug.apk
+## Generar un APK de prueba
+
+En [GitHub Actions](https://github.com/DburgosA/pahablar/actions/workflows/build-apk.yml), abre una ejecución correcta de **Build APK** y descarga **pahablar-debug** desde **Artifacts** mientras esté disponible. Es una compilación de depuración.
+
+Para compilar localmente, instala JDK 21 y Android SDK Platform 36 con Build Tools 36.0.0. Configura ANDROID_HOME y ejecuta npm ci. En Linux o macOS usa `npm run cap:build:debug`. En Windows con PowerShell:
+
+```powershell
+npm run build
+if (-not (Test-Path android)) { npm run cap:add:android }
+npm run cap:sync
+Set-Location android
+.\gradlew.bat assembleDebug
 ```
 
-En Colab puedes descargarlo desde el panel de archivos o con:
+El resultado queda en `android/app/build/outputs/apk/debug/app-debug.apk`. Para abrir el proyecto generado en Android Studio, ejecuta `npm run cap:open:android` desde la raíz. En Colab con los mismos requisitos instalados, usa `bash build-apk-colab.sh` desde el clon y descarga el APK desde el explorador de archivos.
 
-```python
-from google.colab import files
-files.download("android/app/build/outputs/apk/debug/app-debug.apk")
-```
+## Desarrollo
 
-El mismo flujo sirve para volver a sincronizar cambios de la interfaz:
+React y TypeScript forman la interfaz. Vite genera la web en `dist/public` y Capacitor la integra en Android. Las funciones de [almacenamiento](src/lib/aac-storage.ts) y [voz](src/lib/aac-speech.ts) están separadas de la [interfaz](src/App.tsx).
 
-```bash
-pnpm run cap:sync
-```
+Consulta la [guía de contribución](CONTRIBUTING.md) y las [prioridades y pruebas de Android](docs/ROADMAP.md). Para informar un problema, usa [Issues](https://github.com/DburgosA/pahablar/issues/new/choose) con frases ficticias.
 
-Para una versión firmada de distribución, configura un keystore en Android Studio y usa **Build > Generate Signed App Bundle / APK**.
-
-## Permisos y voz
-
-La aplicación no necesita internet ni permisos de red. El texto a voz usa el motor de voz instalado en Android y selecciona español (`es-ES`) cuando el plugin nativo está disponible. Si se abre como web durante el desarrollo, usa la voz del navegador.
+El código propio de PaHablar se distribuye bajo la [licencia MIT](LICENSE). Las dependencias conservan sus respectivas licencias.
